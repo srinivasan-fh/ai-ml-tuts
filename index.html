@@ -354,14 +354,15 @@ const $=id=>document.getElementById(id),K=(i,j)=>(T=="l"?"":T)+i+"-"+j,W=()=>T==
 const done=i=>L[i][5].filter((_,j)=>S[K(i,j)]).length;
 function track(t){T=TR[t]?t:"l";t=T;L=TR[t];cur=+(localStorage.getItem("aimlLvl"+t)||0);const g=PG[t];history.replaceState(null,"","#"+g[0]);$("topT").textContent=g[1]+" "+g[2];$("hT").innerHTML=g[4];$("hS").innerHTML=g[5];document.title=g[2]+" · AI/ML/DS/Robotics";menu(0);go(cur)}
 function menu(o){$("drawer").classList.toggle("open",!!o);$("ov").classList.toggle("open",!!o);$("hb").setAttribute("aria-expanded",!!o);if(o)$("mItems").querySelector(".mi.on")?.focus()}
-function items(){$("mItems").innerHTML=Object.keys(PG).map(k=>{const D=TR[k],n=D.reduce((a,l,i)=>a+l[5].filter((_,j)=>S[(k=="l"?"":k)+i+"-"+j]).length,0),t=D.reduce((a,l)=>a+l[5].length,0);return`<button class="mi ${k==T?"on":""}" onclick="track('${k}')"><span>${PG[k][1]}</span><div>${PG[k][2]}<small>${PG[k][3]}</small><em>${n}/${t} learned</em></div></button>`}).join("")}
+function items(){$("mItems").innerHTML=Object.keys(PG).map(k=>{const D=TR[k],n=D.reduce((a,l,i)=>a+l[5].filter((_,j)=>S[(k=="l"?"":k)+i+"-"+j]).length,0),t=D.reduce((a,l)=>a+l[5].length,0);return`<button class="mi ${k==T?"on":""}" onclick="track('${k}')"><span>${PG[k][1]}</span><div>${PG[k][2]}<small>${PG[k][3]}</small><em>${k=="v"?t+" topics · guide":n+"/"+t+" learned"}</em></div></button>`}).join("")}
 addEventListener("hashchange",()=>{const t=fromHash();if(t!=T)track(t)});
 
+const G=()=>T=="v"; // Visa Process is a read-only guide, not a quiz
 function steps(){items();
-  $("steps").innerHTML=L.map((l,i)=>`<button class="step ${i==cur?"on":""} ${done(i)==l[5].length?"done":""}" onclick="go(${i})"><b>${W()[0]}${i+1} · ${l[0]}</b>${l[1]}<br><small>${done(i)}/${l[5].length} learned</small></button>`).join("");
+  $("steps").innerHTML=L.map((l,i)=>`<button class="step ${i==cur?"on":""} ${!G()&&done(i)==l[5].length?"done":""}" onclick="go(${i})"><b>${W()[0]}${i+1} · ${l[0]}</b>${l[1]}<br><small>${G()?l[5].length+" topics":done(i)+"/"+l[5].length+" learned"}</small></button>`).join("");
   const total=L.reduce((a,l)=>a+l[5].length,0),n=L.reduce((a,_,i)=>a+done(i),0);
-  $("pAll").style.width=n/total*100+"%";
-  $("pTxt").textContent=`Overall: ${n}/${total} questions learned · ${L.filter((l,i)=>done(i)==l[5].length).length}/${L.length} ${W().toLowerCase()}s complete`;
+  $("pAll").parentNode.style.display=G()?"none":"";$("pAll").style.width=n/total*100+"%";
+  $("pTxt").textContent=G()?`Reference guide · ${L.length} sections · ${total} topics · pick a section below`:`Overall: ${n}/${total} questions learned · ${L.filter((l,i)=>done(i)==l[5].length).length}/${L.length} ${W().toLowerCase()}s complete`;
   document.querySelector(".step.on")?.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
 }
 function go(i){
@@ -369,8 +370,8 @@ function go(i){
   const [t,ti,g,tp,task,qs]=L[cur];
   $("main").innerHTML=`<section class="hero"><h2>${W()} ${cur+1}: ${ti} <span style="color:var(--mut);font-weight:400">· ${T=="l"?"within ":""}${t}</span></h2>
 <p style="margin:0 0 8px">${g}</p>${tp.map(x=>`<span class="tag">${x}</span>`).join("")}
-<div class="task"><b>🛠 Hands‑on:</b> ${task}</div></section>`+
-  qs.map((q,j)=>{const k=K(cur,j);return`<article class="q ${S[k]?"ok":""}" id="q${j}"><h3><em>Q${j+1}</em>${q[0]}</h3>
+<div class="task"><b>${G()?"📝 Action:":"🛠 Hands‑on:"}</b> ${task}</div></section>`+
+  qs.map((q,j)=>{const k=K(cur,j);return G()?`<article class="q"><h3>${q[0]}</h3><p style="margin:0">${q[2]}</p></article>`:`<article class="q ${S[k]?"ok":""}" id="q${j}"><h3><em>Q${j+1}</em>${q[0]}</h3>
 <textarea placeholder="Your answer first (not saved)…"></textarea>
 <div class="btns"><button class="b" onclick="tg(${j},'clue',this)">💡 Show clue</button>
 <button class="b" onclick="tg(${j},'ans',this)">✅ Show answer</button>
