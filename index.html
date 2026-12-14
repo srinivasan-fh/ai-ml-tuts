@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI · ML · DS · Robotics — Level-by-Level Learning Path</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#2a313c;--tx:#e6edf3;--mut:#8b949e;--acc:#7c5cff;--acc2:#20c997;--warn:#f5a524}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:22px 20px 12px;max-width:960px;margin:auto}
+h1{margin:0;font-size:1.5rem}h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:4px 0 12px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .4s}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px 20px;max-width:960px;margin:auto;scrollbar-width:thin}
+.step{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 12px;cursor:pointer;text-align:left;font:inherit}
+.step b{display:block;font-size:.8rem;color:var(--mut)}.step small{font-size:.75rem;color:var(--acc2)}
+.step.on{border-color:var(--acc);box-shadow:0 0 0 2px #7c5cff55}.step.done{border-color:var(--acc2)}
+main{max-width:960px;margin:auto;padding:0 20px 60px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.hero h2{margin:0 0 4px;font-size:1.25rem}.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:#7c5cff22;color:#b9a8ff;margin:0 6px 6px 0}
+.task{margin-top:10px;padding:10px 12px;border-left:3px solid var(--warn);background:#f5a52411;border-radius:6px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;transition:border-color .2s}
+.q.ok{border-color:var(--acc2)}.q h3{margin:0 0 10px;font-size:1rem;font-weight:600}.q h3 em{color:var(--acc);font-style:normal;margin-right:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.b{font:inherit;font-size:.85rem;border:1px solid var(--line);background:#21262d;color:var(--tx);padding:6px 12px;border-radius:8px;cursor:pointer}
+button.b:hover{border-color:var(--acc)}button.b:disabled{opacity:.4;cursor:not-allowed}
+.clue,.ans{display:none;margin-top:10px;padding:10px 12px;border-radius:8px}
+.clue{background:#f5a52414;border:1px dashed #f5a52466}.ans{background:#20c99714;border:1px solid #20c99755}
+.show{display:block;animation:f .25s}@keyframes f{from{opacity:0;transform:translateY(-4px)}}
+textarea{width:100%;margin:0 0 10px;background:#0d1117;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:.9rem;resize:vertical;min-height:38px}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+footer{color:var(--mut);text-align:center;font-size:.8rem;padding-bottom:24px}
+code{background:#ffffff14;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+<h1><span>AI · ML · DS · Robotics</span> Learning Path</h1>
+<p class="sub">10 levels, from a 1‑hour overview to 30 days of low‑level depth. For each question: <b>think → type your guess → 💡 clue → ✅ answer → mark it learned</b>.</p>
+<div class="bar"><i id="pAll"></i></div>
+<p class="sub" id="pTxt" style="font-size:.85rem"></p>
+</header>
+<nav class="steps" id="steps"></nav>
+<main id="main"></main>
+<footer>Progress is saved in this browser (localStorage). Keys: ← → switch level.</footer>
+<script>
+// Level data: [time, title, goal, topics, hands-on task, questions[[q, clue, answer]]]
+const L=[
+["1 Hour","Big Picture","Know what AI, ML, DS and robotics are, and how they fit together.",
+["AI vs ML vs DL","Learning types","Model","Train/Test","Sense‑Plan‑Act"],
+"Write one sentence each: a problem you'd solve with supervised learning, unsupervised learning and reinforcement learning.",
+[["How do AI, Machine Learning and Deep Learning relate?","Think of nested circles.","AI ⊃ ML ⊃ DL. AI is any technique that makes machines act intelligently; ML is AI that learns patterns from data instead of hand‑written rules; DL is ML using multi‑layer neural networks."],
+["What are the three main types of machine learning?","One has labels, one has none, one has rewards.","Supervised (labelled input→output), unsupervised (find structure: clusters, embeddings) and reinforcement learning (an agent learns actions from rewards)."],
+["What is a 'model' in ML?","f(x) = ?","A function with learnable parameters that maps inputs to outputs (e.g. y = w·x + b). Training means finding parameter values that minimise a loss on data."],
+["Why split data into train and test sets?","You can't grade a student on questions they memorised.","To measure generalisation: performance on unseen data. Evaluating on training data hides overfitting."],
+["What is overfitting?","Great at homework, fails the exam.","The model memorises noise in the training data: low training error, high test error. Fixes: more data, simpler model, regularisation, early stopping."],
+["What is the classic robotics control loop?","Three verbs.","Sense → Plan → Act: read sensors (camera, lidar, IMU), decide what to do (planning/policy), drive actuators (motors), and repeat many times per second."]]],
+
+["2 Hours","Data & Python Toolkit","Load, clean and explore data with the standard Python stack.",
+["NumPy","pandas","Matplotlib","Missing values","Scaling","ROS intro"],
+"Load any CSV in pandas, print .describe(), plot one histogram and fill missing values.",
+[["Why is NumPy vectorisation faster than a Python for‑loop?","Where does the loop actually run?","Vectorised operations run in compiled C over contiguous memory (often with SIMD), avoiding per‑element Python interpreter overhead."],
+["Name three ways to handle missing values.","Drop, guess, or flag.","Drop rows/columns; impute (mean/median/mode, k‑NN, model‑based); add an 'is_missing' indicator feature. Choice depends on why the data is missing."],
+["Standardisation vs normalisation?","One uses mean & std, the other min & max.","Standardisation: (x−μ)/σ → mean 0, std 1. Min‑max normalisation: (x−min)/(max−min) → range [0,1]. Distance‑ and gradient‑based models need scaling; trees don't."],
+["What is EDA and what do you look for?","Before modelling, look.","Exploratory Data Analysis: distributions, outliers, missing values, correlations, class balance and data errors, using summaries and plots."],
+["How do you turn a categorical column into model input?","Colours can't be multiplied.","One‑hot encoding (a column per category), ordinal encoding (if ordered), or target/embedding encoding for high cardinality."],
+["What is ROS?","It's not an operating system.","Robot Operating System: middleware with nodes that talk over topics (pub/sub), services (request/response) and actions (long tasks with feedback). ROS 2 uses DDS for transport."]]],
+
+["4 Hours","Classic ML Algorithms","Understand the core algorithms you'll use in 80% of tabular problems.",
+["Linear regression","Logistic regression","Decision trees","k‑NN","k‑Means","Bias‑Variance"],
+"With scikit‑learn, train LogisticRegression and RandomForest on the Iris or Titanic dataset and compare accuracy.",
+[["What loss does linear regression minimise?","Square the mistakes.","Mean Squared Error: (1/n)Σ(y − ŷ)². It has a closed form (normal equation) or is solved with gradient descent."],
+["Why is logistic regression a classifier, despite its name?","Squash a line into 0..1.","It passes a linear score through the sigmoid σ(z)=1/(1+e^−z) to output a probability, trained with log‑loss (binary cross‑entropy); threshold it to classify."],
+["How does a decision tree choose a split?","Make the children 'purer'.","It picks the feature and threshold that most reduce impurity (Gini or entropy for classification, variance/MSE for regression)."],
+["Random Forest vs Gradient Boosting?","Parallel crowd vs sequential correction.","Random Forest averages many deep trees on bootstrap samples (reduces variance). Boosting (XGBoost, LightGBM) adds shallow trees one by one, each fixing the previous errors (reduces bias)."],
+["How does k‑Means work?","Assign, then move.","Pick k centroids; assign each point to its nearest centroid; move each centroid to the mean of its points; repeat until stable. Choose k with the elbow or silhouette method."],
+["Explain the bias‑variance trade‑off.","Too simple vs too sensitive.","Bias = error from wrong assumptions (underfitting). Variance = sensitivity to the particular training sample (overfitting). Expected error = bias² + variance + noise; tune complexity to minimise the total."]]],
+
+["8 Hours","Evaluation & Math Core","Measure models correctly and understand the optimisation underneath.",
+["Precision/Recall","ROC‑AUC","Cross‑validation","Gradient descent","L1/L2","Leakage"],
+"Implement gradient descent for linear regression in NumPy (no sklearn) and plot the loss curve.",
+[["Precision vs recall?","Of what I flagged vs of what exists.","Precision = TP/(TP+FP): how many predicted positives are right. Recall = TP/(TP+FN): how many real positives were found. F1 is their harmonic mean."],
+["Why is accuracy misleading on imbalanced data?","99% of emails aren't fraud.","Predicting the majority class gets high accuracy while missing every positive. Use precision/recall, F1, PR‑AUC; rebalance with class weights or resampling."],
+["What does ROC‑AUC measure?","Random positive vs random negative.","The probability the model scores a random positive above a random negative; threshold‑independent ranking quality. 0.5 = random, 1.0 = perfect."],
+["What is k‑fold cross‑validation?","Everyone gets a turn as the test set.","Split data into k folds; train on k−1, validate on the remaining one; rotate and average. Gives a more stable estimate than a single split."],
+["Write the gradient descent update rule.","Walk downhill.","θ ← θ − η·∇L(θ), where η is the learning rate. Too large diverges, too small is slow. SGD/mini‑batch use a subset of data per step."],
+["L1 vs L2 regularisation?","One creates zeros.","L1 (Lasso) adds λΣ|w| → sparse weights, feature selection. L2 (Ridge/weight decay) adds λΣw² → small, spread‑out weights. Both reduce overfitting."],
+["What is data leakage?","The model saw the future.","Information unavailable at prediction time leaks into training (e.g. scaling on the full dataset, target‑derived features, time series shuffled). It inflates offline scores and fails in production."]]],
+
+["16 Hours","Neural Networks","Build and train a neural network and know why each component exists.",
+["Perceptron","Backprop","Activations","Softmax + CE","Adam","Dropout/BatchNorm"],
+"Train a 2‑layer MLP on MNIST in PyTorch; reach >97% test accuracy.",
+[["Why do neural networks need non‑linear activations?","Stack linear layers and simplify.","Without them, any stack of layers collapses into a single linear transform. Non‑linearities (ReLU, GELU, tanh) let networks approximate complex functions."],
+["What is backpropagation?","A famous calculus rule.","Applying the chain rule backwards through the computation graph to get the gradient of the loss with respect to every weight, reusing intermediate results efficiently."],
+["Why use softmax with cross‑entropy for multi‑class classification?","Probabilities + penalising confident mistakes.","Softmax turns logits into a probability distribution; cross‑entropy −log p(correct) heavily penalises confident wrong answers, and together they give a simple gradient: p − y."],
+["What problem does ReLU solve compared to sigmoid?","Sigmoid's slope at the edges.","Vanishing gradients: sigmoid saturates (gradient ≈ 0) for large |x|. ReLU has gradient 1 for x>0, so deep nets train faster. Risk: 'dead' ReLUs."],
+["What does the Adam optimiser do?","Momentum + per‑parameter step sizes.","It keeps running averages of gradients (1st moment) and squared gradients (2nd moment), giving momentum and adaptive learning rates per parameter, with bias correction."],
+["Dropout vs Batch Normalisation?","One switches neurons off, one rescales activations.","Dropout randomly zeros activations during training (regularisation). BatchNorm normalises activations per batch, stabilising and speeding up training. Both behave differently at train vs eval time (model.eval())."]]],
+
+["Day 1 · 24 Hours","Deep Learning Architectures","Know which architecture fits images, sequences and language.",
+["CNN","RNN/LSTM","Attention","Transformer","Embeddings","Transfer learning"],
+"Fine‑tune a pretrained ResNet on a small custom image dataset (e.g. 2 classes, 200 images).",
+[["Why do CNNs work well on images?","Shared weights, local patterns.","Convolutions apply the same small filter everywhere (weight sharing, translation equivariance) and capture local spatial patterns, building edges → textures → objects across layers with far fewer parameters."],
+["What problem does an LSTM solve over a plain RNN?","Long memories fade.","Vanishing gradients over long sequences. Gates (input, forget, output) and a cell state let information and gradients flow across many time steps."],
+["Explain self‑attention in one line.","Query, Key, Value.","Each token builds a weighted mix of all tokens: softmax(QKᵀ/√d)·V, where the weights measure how relevant each other token is."],
+["Why did Transformers replace RNNs for language?","Sequential vs parallel.","They process all tokens in parallel (fast on GPUs), model long‑range dependencies directly through attention, and scale well with data and compute."],
+["What is an embedding?","Words as coordinates.","A learned dense vector representing a discrete item (word, user, product) where similar items are close in vector space."],
+["What is transfer learning?","Don't start from zero.","Reuse a model pretrained on a large dataset, then fine‑tune it (or just its head) on your smaller task. Saves data and compute."]]],
+
+["3 Days","Robotics Core","Move from ML to machines that move: frames, kinematics, control, estimation and planning.",
+["Transforms","FK/IK","PID","Kalman filter","SLAM","A* / RRT"],
+"In ROS 2 + Gazebo (or a Python sim), make a differential‑drive robot follow waypoints with a PID controller.",
+[["What is a homogeneous transformation matrix?","Rotation and translation in one 4×4.","A 4×4 matrix [R t; 0 1] that rotates and translates points between coordinate frames; frames chain by matrix multiplication (ROS tf2 does this)."],
+["Forward vs inverse kinematics?","Angles → position, or position → angles.","FK computes the end‑effector pose from joint angles (unique). IK finds joint angles for a target pose: may have zero, one or many solutions; solved analytically or numerically (Jacobian)."],
+["What do P, I and D do in a PID controller?","Present, past, future of the error.","P reacts to current error, I removes steady‑state error by accumulating past error, D damps oscillation by reacting to the error's rate of change. u = Kp·e + Ki∫e + Kd·de/dt."],
+["What does a Kalman filter do?","Predict, then correct.","Fuses a motion model prediction with noisy measurements, weighting each by its uncertainty, to estimate state (position, velocity). EKF/UKF handle non‑linear systems."],
+["What is SLAM?","Chicken and egg.","Simultaneous Localisation And Mapping: building a map of an unknown environment while estimating the robot's position in it (e.g. lidar SLAM, visual SLAM like ORB‑SLAM)."],
+["A* vs RRT for path planning?","Grid search vs random tree.","A* searches a graph/grid optimally using cost + heuristic; great in 2D. RRT grows a random tree through continuous space; scales to high‑dimensional arms but paths aren't optimal (RRT* improves this)."]]],
+
+["7 Days","Modern AI & LLMs","Understand how large language and generative models are built, adapted and used.",
+["Tokenisation","Pretraining","Fine‑tuning","RAG","LoRA","RLHF/DPO","Diffusion"],
+"Build a small RAG app: chunk a few documents, embed them, store in a vector index, retrieve top‑k and answer questions with an LLM.",
+[["How is an LLM pretrained?","Guess the next word, billions of times.","Self‑supervised next‑token prediction on huge text corpora, minimising cross‑entropy. It learns grammar, facts and reasoning patterns as a by‑product."],
+["What is tokenisation and why does it matter?","Models don't read letters.","Splitting text into sub‑word units (BPE, SentencePiece) mapped to ids. It sets context length cost, affects multilingual performance and arithmetic quirks."],
+["What is RAG?","Open‑book exam.","Retrieval‑Augmented Generation: retrieve relevant documents (via embeddings/vector search) and put them in the prompt, so answers are grounded in current, private data and hallucinate less."],
+["What is LoRA?","Train a small add‑on, freeze the giant.","Low‑Rank Adaptation: freeze base weights and learn small low‑rank matrices (W + BA) per layer. Fine‑tunes with a fraction of memory and parameters; QLoRA adds 4‑bit quantisation."],
+["RLHF vs DPO?","Reward model or not.","RLHF trains a reward model on human preferences then optimises the LLM with RL (PPO). DPO optimises directly on preference pairs with a classification‑style loss, no separate reward model or RL loop."],
+["How do diffusion models generate images?","Learn to undo noise.","Train a network to predict the noise added to images at many noise levels; generation starts from pure noise and denoises step by step, guided by a text prompt."]]],
+
+["15 Days","MLOps & Production Systems","Ship models to production (servers, phones, robots) and keep them healthy.",
+["Experiment tracking","Serving","Drift","Quantisation","Edge/ONNX","Sim‑to‑real"],
+"Package a model behind a FastAPI endpoint in Docker, log experiments in MLflow, and add a drift check on input features.",
+[["What is data drift vs concept drift?","Inputs change vs the rule changes.","Data drift: the input distribution P(x) shifts. Concept drift: the relationship P(y|x) changes. Monitor feature statistics and live performance; retrain when needed."],
+["Why track experiments (MLflow, W&B)?","Which run was the good one?","Reproducibility: log code version, data version, hyper‑parameters, metrics and artefacts, so results can be compared, reproduced and promoted."],
+["Batch vs online inference?","Nightly job or per request.","Batch: score many records on a schedule (cheap, high latency). Online: real‑time API per request (low latency, needs scaling, caching and monitoring)."],
+["What is quantisation and why use it?","Fewer bits per weight.","Representing weights/activations in INT8/INT4 instead of FP32: smaller, faster, less power: key for edge devices and robots, at a small accuracy cost (PTQ or QAT)."],
+["How do you deploy a model on a robot's edge computer?","Export, optimise, run locally.","Export to ONNX/TorchScript, optimise with TensorRT/OpenVINO, quantise, and run it in a ROS 2 node with fixed latency budgets; fall back safely if inference is late."],
+["What is the sim‑to‑real gap and how do you reduce it?","The simulator is too perfect.","Policies trained in simulation fail on hardware due to physics/sensor differences. Reduce with domain randomisation, system identification, realistic sensor noise and fine‑tuning on real data."]]],
+
+["30 Days","Low‑Level & Research Depth","Go under the hood: performance, scale, and frontier robot learning.",
+["Attention cost","KV cache","Mixed precision","Distributed training","PPO","MPC","VLA models"],
+"Implement a mini‑GPT (character level) from scratch in PyTorch, then profile it and add a KV cache for fast generation.",
+[["What is the time and memory cost of self‑attention?","Every token looks at every token.","O(n²·d) time and O(n²) memory for the attention matrix in sequence length n. FlashAttention computes it in tiles in fast on‑chip SRAM, avoiding the n² memory write."],
+["What is the KV cache?","Don't recompute the past.","During generation, store each layer's keys and values for previous tokens so each new token only computes its own Q/K/V: inference becomes O(n) per step instead of reprocessing the whole sequence. It costs memory: 2 × layers × heads × head_dim × tokens × bytes."],
+["Why train in mixed precision (BF16/FP16)?","Half the bytes, more speed.","Tensor cores run 16‑bit maths much faster and memory halves. Keep FP32 master weights; FP16 needs loss scaling to avoid underflow, BF16 has FP32's range so usually doesn't."],
+["Data vs tensor vs pipeline parallelism?","Split the data, the matrix, or the layers.","Data: copy the model, split batches, all‑reduce gradients (ZeRO/FSDP shard states). Tensor: split individual matrix multiplies across GPUs. Pipeline: put different layers on different GPUs and stream micro‑batches."],
+["What is PPO in reinforcement learning?","Improve the policy, but not too much.","Proximal Policy Optimisation: a policy‑gradient method that clips the probability ratio between new and old policy, keeping updates stable. Widely used for robot locomotion and RLHF."],
+["What is Model Predictive Control (MPC)?","Plan ahead, act one step, replan.","At each step, optimise a control sequence over a short horizon using a dynamics model and constraints, apply only the first action, then repeat with new state. Handles constraints well; used in legged robots and drones."],
+["What is a Vision‑Language‑Action (VLA) model?","An LLM that outputs motor commands.","A transformer that takes camera images and a language instruction and outputs robot actions (e.g. RT‑2, OpenVLA, π0), trained on large robot demonstration datasets so one policy generalises across tasks."]]]
+];
+
+const S=JSON.parse(localStorage.getItem("aimlProg")||"{}"),save=()=>localStorage.setItem("aimlProg",JSON.stringify(S));
+let cur=+(localStorage.getItem("aimlLvl")||0);
+const $=id=>document.getElementById(id),total=L.reduce((a,l)=>a+l[5].length,0);
+const done=i=>L[i][5].filter((_,j)=>S[i+"-"+j]).length;
+
+function steps(){
+  $("steps").innerHTML=L.map((l,i)=>`<button class="step ${i==cur?"on":""} ${done(i)==l[5].length?"done":""}" onclick="go(${i})"><b>L${i+1} · ${l[0]}</b>${l[1]}<br><small>${done(i)}/${l[5].length} learned</small></button>`).join("");
+  const n=L.reduce((a,_,i)=>a+done(i),0);
+  $("pAll").style.width=n/total*100+"%";
+  $("pTxt").textContent=`Overall: ${n}/${total} questions learned · ${L.filter((l,i)=>done(i)==l[5].length).length}/10 levels complete`;
+  document.querySelector(".step.on")?.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+}
+function go(i){
+  cur=Math.max(0,Math.min(L.length-1,i));localStorage.setItem("aimlLvl",cur);
+  const [t,ti,g,tp,task,qs]=L[cur];
+  $("main").innerHTML=`<section class="hero"><h2>Level ${cur+1}: ${ti} <span style="color:var(--mut);font-weight:400">· within ${t}</span></h2>
+<p style="margin:0 0 8px">${g}</p>${tp.map(x=>`<span class="tag">${x}</span>`).join("")}
+<div class="task"><b>🛠 Hands‑on:</b> ${task}</div></section>`+
+  qs.map((q,j)=>{const k=cur+"-"+j;return`<article class="q ${S[k]?"ok":""}" id="q${j}"><h3><em>Q${j+1}</em>${q[0]}</h3>
+<textarea placeholder="Your answer first (not saved)…"></textarea>
+<div class="btns"><button class="b" onclick="tg(${j},'clue',this)">💡 Show clue</button>
+<button class="b" onclick="tg(${j},'ans',this)">✅ Show answer</button>
+<button class="b" onclick="mark('${k}',${j})">${S[k]?"↺ Unmark":"✔ I've learned this"}</button></div>
+<div class="clue">💡 ${q[1]}</div><div class="ans">✅ ${q[2]}</div></article>`}).join("")+
+  `<div class="nav"><button class="b" onclick="go(cur-1)" ${cur?"":"disabled"}>← Previous level</button><button class="b" onclick="go(cur+1)" ${cur<L.length-1?"":"disabled"}>Next level →</button></div>`;
+  steps();scrollTo({top:0,behavior:"smooth"});
+}
+function tg(j,c,b){const e=document.querySelector(`#q${j} .${c}`);e.classList.toggle("show");b.textContent=(c=="clue"?"💡 ":"✅ ")+(e.classList.contains("show")?"Hide ":"Show ")+(c=="clue"?"clue":"answer")}
+function mark(k,j){S[k]?delete S[k]:S[k]=1;save();const a=$("q"+j);a.classList.toggle("ok",!!S[k]);a.querySelector(".btns .b:last-child").textContent=S[k]?"↺ Unmark":"✔ I've learned this";steps()}
+addEventListener("keydown",e=>{if(e.target.tagName=="TEXTAREA")return;if(e.key=="ArrowRight")go(cur+1);if(e.key=="ArrowLeft")go(cur-1)});
+go(cur);
+</script>
+</body>
+</html>
