@@ -30,6 +30,7 @@ button.b:hover{border-color:var(--acc)}button.b:disabled{opacity:.4;cursor:not-a
 textarea{width:100%;margin:0 0 10px;background:#0d1117;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:.9rem;resize:vertical;min-height:38px}
 .nav{display:flex;justify-content:space-between;margin-top:18px}
 footer{color:var(--mut);text-align:center;font-size:.8rem;padding-bottom:24px}
+.b.on{border-color:var(--acc);background:#7c5cff33}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}th{background:#21262d}
 code{background:#ffffff14;padding:1px 5px;border-radius:4px}
 </style>
 </head>
@@ -37,15 +38,16 @@ code{background:#ffffff14;padding:1px 5px;border-radius:4px}
 <header>
 <h1><span>AI · ML · DS · Robotics</span> Learning Path</h1>
 <p class="sub">10 levels, from a 1‑hour overview to 30 days of low‑level depth. For each question: <b>think → type your guess → 💡 clue → ✅ answer → mark it learned</b>.</p>
+<div class="btns" style="margin-bottom:12px"><button class="b trk" data-t="l" onclick="track('l')">🧠 AI/ML/DS/Robotics Learning</button><button class="b trk" data-t="v" onclick="track('v')">✈️ Visa Process (currency &gt; ₹80)</button><button class="b trk" data-t="j" onclick="track('j')">💼 Get the Job (interviews)</button></div>
 <div class="bar"><i id="pAll"></i></div>
 <p class="sub" id="pTxt" style="font-size:.85rem"></p>
 </header>
 <nav class="steps" id="steps"></nav>
 <main id="main"></main>
-<footer>Progress is saved in this browser (localStorage). Keys: ← → switch level.</footer>
+<footer>Progress is saved in this browser (localStorage). Keys: ← → switch level.<br>Visa info is general guidance as of late 2025 to 2026, not legal advice. Rules, fees and thresholds change; confirm on official government sites.</footer>
 <script>
 // Level data: [time, title, goal, topics, hands-on task, questions[[q, clue, answer]]]
-const L=[
+const LRN=[
 ["1 Hour","Big Picture","Know what AI, ML, DS and robotics are, and how they fit together.",
 ["AI vs ML vs DL","Learning types","Model","Train/Test","Sense‑Plan‑Act"],
 "Write one sentence each: a problem you'd solve with supervised learning, unsupervised learning and reinforcement learning.",
@@ -149,37 +151,156 @@ const L=[
 ["What is a Vision‑Language‑Action (VLA) model?","An LLM that outputs motor commands.","A transformer that takes camera images and a language instruction and outputs robot actions (e.g. RT‑2, OpenVLA, π0), trained on large robot demonstration datasets so one policy generalises across tasks."]]]
 ];
 
+// Visa track. Rules and figures change often: always confirm on the official sites listed in step 7.
+const V=[
+["Plan","Pick a Country (1 unit > ₹80)","Shortlist high-pay countries whose currency is worth more than ₹80, then compare <b>take-home pay after tax and living costs</b>, not just the rate.<div style=\"overflow-x:auto;margin:10px 0\"><table><tr><th>Country</th><th>1 unit ≈ ₹*</th><th>Main work route</th><th>AI/ML pay (indicative)</th><th>Note</th></tr><tr><td>🇰🇼 Kuwait</td><td>KWD ≈ 290</td><td>Employer work visa</td><td>KWD 1k–2.5k / month</td><td>No income tax</td></tr><tr><td>🇧🇭 Bahrain</td><td>BHD ≈ 235</td><td>Employer work visa</td><td>BHD 1k–2.5k / month</td><td>No income tax</td></tr><tr><td>🇴🇲 Oman</td><td>OMR ≈ 230</td><td>Employer work visa</td><td>OMR 1k–2.5k / month</td><td>No income tax</td></tr><tr><td>🇬🇧 UK</td><td>GBP ≈ 118</td><td>Skilled Worker, Global Talent, HPI</td><td>£50k–£110k / year</td><td>High London rent</td></tr><tr><td>🇨🇭 Switzerland</td><td>CHF ≈ 110</td><td>B permit (quota)</td><td>CHF 110k–180k / year</td><td>Highest pay, highest cost</td></tr><tr><td>🇩🇪🇳🇱🇮🇪 Eurozone</td><td>EUR ≈ 103</td><td>EU Blue Card, HSM, Critical Skills</td><td>€55k–€110k / year</td><td>Schengen travel</td></tr><tr><td>🇺🇸 USA</td><td>USD ≈ 88</td><td>H-1B, O-1, L-1, F-1→OPT</td><td>$130k–$250k+ / year</td><td>Biggest AI market</td></tr></table><small style=\"color:var(--mut)\">*Approximate rates; check the live rate. Pay is indicative for mid-level to senior roles.</small></div>",
+["Exchange rate","Net pay","PPP","Job offer first","Sponsors"],
+"Fill in this table for your top 3 countries: gross salary, tax, rent and monthly savings in ₹. Choose by savings and long-term settlement path.",
+[["Which currencies are worth more than ₹80 and also have strong AI/ML job markets?","Three Gulf dinars, two European currencies, one franc and the dollar.","KWD, BHD and OMR (Kuwait, Bahrain, Oman), GBP (UK), CHF (Switzerland), EUR (Germany, Netherlands, Ireland, France…) and USD (USA). CAD, AUD and SGD are below ₹80."],
+["Does a stronger currency mean you will save more?","Rent, tax and groceries are paid in the same currency.","Not necessarily. Compare net savings = salary − tax − rent − living costs (purchasing-power parity). Gulf jobs are tax-free; Switzerland pays most but costs most; US pay is highest for top AI roles."],
+["What is the usual order: visa first or job first?","Who files the paperwork for a work visa?","For most work visas, job offer first: the employer sponsors you. The exceptions don't need an offer: UK Global Talent and HPI, US O-1/EB-2 NIW (self-petition for NIW), and Germany's Opportunity Card (job-search visa)."],
+["How do you find employers who sponsor visas?","Governments publish sponsor lists.","Use the UK Register of Licensed Sponsors, the Netherlands IND recognised-sponsor list and public H-1B filing data for the US. Target big tech, AI labs, banks and consultancies. Transfers inside Indian MNCs or US firms with offices in India are another route."],
+["What makes an AI/ML profile strong for visas and offers?","Evidence that others can check.","Shipped production ML, a GitHub portfolio, Kaggle results, papers and citations, talks, open-source contributions, a relevant degree and a strong salary. These matter most for talent visas (O-1, Global Talent)."]]],
+
+["Companies","Who Hires AI/ML & Robotics Engineers","Well-known employers of AI, ML, data and robotics engineers in each country above, who regularly hire international talent. <b>Check each job ad for visa sponsorship</b>; openings change every week.",
+["Big tech","AI labs","Robotics","Banks & energy","Indian MNC transfer"],
+"Pick 15 companies from these lists, follow them on LinkedIn, set job alerts for 'Machine Learning Engineer' + 'visa sponsorship', and adapt your CV to each one's products.",
+[["🇺🇸 Which US companies hire AI/ML/robotics engineers and sponsor visas?","Big tech, AI labs, chips, self-driving.","Big tech: Google, Microsoft, Amazon, Meta, Apple. AI labs: OpenAI, Anthropic, Google DeepMind, xAI. Chips/infra: NVIDIA, AMD, Intel, Databricks, Snowflake. Others: Salesforce, Uber, Airbnb, Scale AI. Robotics/autonomy: Tesla, Waymo, Zoox, Boston Dynamics, Figure, Agility Robotics. Public H-1B filing data shows who sponsors most."],
+["🇬🇧 Which UK employers hire AI/ML engineers?","London and Cambridge.","Google DeepMind, Microsoft Research (Cambridge), Meta, Amazon, Arm, Wayve (self-driving), Synthesia, ElevenLabs, Ocado Technology (warehouse robotics), Revolut, Monzo, and banks (Barclays, HSBC, JPMorgan). Check them on the Register of Licensed Sponsors."],
+["🇩🇪 Which German employers hire AI/ML and robotics engineers?","Cars, industry, software.","SAP, Siemens, Bosch (Bosch Center for AI), BMW, Mercedes-Benz, Continental, Zalando, Celonis, DeepL, Aleph Alpha, Helsing, Amazon (Berlin), KUKA and Franka Robotics (robotics)."],
+["🇳🇱🇮🇪 Netherlands and Ireland?","Amsterdam, Eindhoven, Dublin, Cork.","Netherlands: Booking.com, ASML, Adyen, Philips, TomTom, Uber, Picnic, ING (all common IND-recognised sponsors). Ireland: Google, Meta, Microsoft, Amazon, Apple (Cork), Stripe, Salesforce, Intercom, TikTok."],
+["🇨🇭 Who hires AI/ML engineers in Switzerland?","Zurich and Lausanne.","Google Zurich, Microsoft, Apple, IBM Research Zurich, Disney Research, Roche and Novartis (pharma AI), UBS, ANYbotics (legged robots), and ETH Zurich / EPFL research labs (postdoc and research-engineer roles)."],
+["🇰🇼🇧🇭🇴🇲 Who hires data/AI roles in Kuwait, Bahrain and Oman?","Oil, banks, telecoms, government.","Kuwait: Kuwait Oil Company (KOC), KNPC, National Bank of Kuwait (NBK), Zain, Ooredoo. Bahrain: Bapco Energies, Beyon (Batelco), NBB, Bahrain EDB-backed fintechs. Oman: PDO, OQ, Omantel, Bank Muscat. Many roles are also hired through consultancies (Accenture, Deloitte, PwC)."],
+["🇮🇳 How can an Indian employer be your route abroad?","Onsite through your company.","Global capability centres (GCCs) of Google, Microsoft, Amazon, NVIDIA, Walmart, JPMorgan, Goldman Sachs, plus TCS, Infosys, Wipro, HCLTech, Accenture and Cognizant often move staff onsite via L-1 (USA), UK Senior/Specialist Worker (intra-company) or the EU ICT permit. After 1+ year in India this route avoids the US lottery."]]],
+
+["USA","USA (USD ≈ ₹88)","Main routes for an Indian AI/ML engineer to work in the USA.",
+["H-1B","O-1A","L-1","F-1 → OPT","Green card"],
+"Score yourself against the O-1A evidence list (awards, papers, judging, high salary, original contributions…). Note which criteria you could meet within 2 years.",
+[["What is the H-1B and its biggest hurdle?","It's a lottery.","A specialty-occupation work visa (bachelor's degree or equivalent) sponsored by a US employer, valid 3 + 3 years. The annual cap is 85,000 (65,000 + 20,000 for US master's graduates), picked by lottery. Recent changes: a $100,000 payment on many new petitions for workers outside the US (proclamation of Sept 2025), and a wage-weighted selection process. Check USCIS for the current rules."],
+["Which visa skips the lottery for top AI talent?","Extraordinary ability.","O-1A: show at least 3 of 8 criteria (awards, memberships, media coverage, judging others' work, original contributions, scholarly articles, critical role, high salary). No cap or lottery. Needs a US employer or agent petition."],
+["How can your Indian employer move you to the USA?","Intra-company.","L-1: you need 1 continuous year in the last 3 with a related company abroad. L-1B is for specialised knowledge and L-1A for managers and executives. No lottery, but your spouse's work rights and the green card path differ."],
+["Why do many people study in the USA first?","Student → work → H-1B.","F-1 student visa → 12 months OPT work permit + 24-month STEM extension (AI/ML/DS count as STEM) = up to 3 years of work and several H-1B lottery attempts, with the US master's quota."],
+["What is the green card catch for Indians?","Per-country limits.","EB-2 and EB-3 backlogs for India-born applicants are very long, often a decade or more. EB-1A (extraordinary ability) and EB-2 NIW (national interest waiver, self-petition) can be faster. Track your priority date on the Visa Bulletin."],
+["What are the H-1B steps, in order?","Spring lottery, autumn start.","Employer registers in March → selection → employer files LCA + I-129 from 1 April → approval → DS-160 + visa interview at a US consulate in India → enter the US; start date is usually 1 October."]]],
+
+["UK","UK (GBP ≈ ₹118)","The UK's points-based routes for tech and AI.",
+["Skilled Worker","Global Talent","HPI","IHS","ILR"],
+"Search the UK Register of Licensed Sponsors for 10 AI/ML employers and check their roles meet the salary threshold.",
+[["What does the Skilled Worker visa need?","Licensed sponsor + Certificate of Sponsorship.","A job offer from a Home Office licensed sponsor, a Certificate of Sponsorship (CoS), a degree-level role (RQF 6), salary above the general threshold (raised to £41,700 in July 2025) or the occupation's going rate, whichever is higher, and English at B1+. Check gov.uk for the current figures."],
+["Which UK visa needs no job offer for exceptional AI talent?","Endorsed by an expert body.","Global Talent (digital technology): get endorsed for 'exceptional talent' or 'exceptional promise', then apply. No sponsor, you can switch jobs freely, and settlement can come faster."],
+["What is the High Potential Individual (HPI) visa?","Graduates of top-ranked universities.","For graduates of eligible top global universities (from the published list) within the last 5 years: 2 years (3 for a PhD) to work without a sponsor."],
+["What extra costs does a UK visa have?","Health.","The visa fee plus the Immigration Health Surcharge (IHS) for every year of the visa (currently £1,035/year for adults), paid upfront. The employer pays the Immigration Skills Charge and the CoS fee."],
+["How do you settle in the UK?","Indefinite Leave to Remain.","ILR currently comes after 5 years on Skilled Worker (faster for Global Talent), then citizenship. The 2025 immigration white paper proposed extending this to 10 years for many routes. Check the current rule."]]],
+
+["Eurozone","Germany · Netherlands · Ireland (EUR ≈ ₹103)","Europe's most practical routes for AI/ML engineers.",
+["EU Blue Card","Opportunity Card","NL HSM","30% ruling","IE Critical Skills"],
+"Check your degree's recognition on anabin (Germany) and compare one offer in Berlin, Amsterdam and Dublin after tax.",
+[["What does Germany's EU Blue Card need?","Degree + salary threshold.","A recognised degree (check anabin/ZAB) and a job offer above the annual salary threshold, which is lower for shortage occupations including IT (it changes yearly; roughly €45k–€50k+). IT specialists without a degree can qualify with 3 years of experience. Permanent residence can come after 21–27 months (faster with B1 German)."],
+["Can you go to Germany without a job offer?","Chancenkarte.","Yes, with the Opportunity Card: a points-based job-search visa for up to 1 year (points for qualifications, experience, language, age and ties to Germany). You must show you can support yourself (about €1,000/month, often in a blocked account) and may work part-time while searching."],
+["How does the Netherlands Highly Skilled Migrant route work?","The employer must be IND-recognised.","An IND-recognised sponsor offers a salary above the age-based monthly threshold, then applies. It's often decided in 2–4 weeks. The 30% ruling (tax-free allowance) helps; it is being reduced to 27% from 2027."],
+["Why is Ireland attractive for AI/ML?","English and big-tech EU headquarters.","The Critical Skills Employment Permit covers ICT/AI roles on the critical skills list. After 2 years you can move to Stamp 4 (no permit needed), and spouses can work. Many big tech EU headquarters are in Dublin."],
+["What extra benefit does an EU residence permit give?","26 countries, one area.","Travel within the Schengen area for up to 90 days in any 180 without a separate visa (Ireland is not in Schengen). EU Blue Card holders can also move to another EU state more easily after 12–18 months."]]],
+
+["Switzerland","Switzerland (CHF ≈ ₹110)","Top salaries, but the toughest route for non-EU citizens.",
+["Quota","Labour market test","B permit","C permit","Cost of living"],
+"Find 5 AI/ML roles in Zurich or Lausanne and estimate net savings after rent, health insurance and tax.",
+[["Why is Switzerland hard for Indians to get into?","Quotas and the EU comes first.","Non-EU permits are under annual quotas, limited to highly qualified specialists, and the employer must show no suitable Swiss or EU/EFTA candidate was found (labour-market priority)."],
+["Which Swiss permits will you hear about?","L, B, C.","L = short stay (under 1 year), B = residence (renewable yearly), C = settlement (usually after 10 years; 5 in some cases with integration)."],
+["What does the process look like?","Canton → federal → embassy.","Offer → employer applies to the cantonal authority → federal approval (SEM) → you get a national D visa at the Swiss embassy in India → register with your local commune within 14 days of arriving."],
+["What hidden costs should you plan for?","Health insurance is personal.","Mandatory private health insurance (paid per person, monthly), very high rents in Zurich and Geneva, and tax that varies by canton and commune. Pay is often CHF 110k–180k, but compare net savings."]]],
+
+["Gulf","Kuwait · Bahrain · Oman (KWD ≈ ₹290, BHD ≈ ₹235, OMR ≈ ₹230)","The strongest currencies against the rupee, with tax-free pay.",
+["Employer sponsorship","Attestation","eMigrate / ECR","Medical","Residence permit"],
+"List 10 employers hiring AI/data roles in Kuwait, Bahrain or Oman (oil and gas, banks, government digital programmes, telecoms).",
+[["Why consider the Gulf for AI/ML jobs?","Heavy currency, light tax.","These dinars and the rial are the world's strongest currencies; there is no personal income tax, and banks, energy, telecoms and governments are investing in AI. The trade-off: usually no route to citizenship, and your stay is tied to your employer."],
+["How does the work visa process work?","The employer is your sponsor.","Offer and contract → the employer gets an entry or work visa → you attest your documents and travel → medical test and fingerprints in the country → residence permit (civil ID / CPR / resident card)."],
+["What document attestation is needed from India?","State, then MEA, then embassy.","Degree certificates are usually attested by the State HRD, then the MEA (Ministry of External Affairs, apostille or attestation), then the destination country's embassy, as the country requires. Also: police clearance (PCC) via Passport Seva and medical reports."],
+["What are ECR/ECNR and eMigrate?","It's printed in your passport.","Indians with ECR (Emigration Check Required) passports need emigration clearance through the eMigrate portal to work in Gulf countries. Graduates are generally ECNR (not required). Check your passport and use only registered recruiting agents."],
+["Are there long-term residence options?","Golden visas.","Bahrain's Golden Residency and Oman's long-term residence programmes give longer, self-sponsored residence to high earners and investors. Check current eligibility rules."]]],
+
+["Process","Normal Work-Visa Process (All Countries)","The standard steps that apply to every country, from India to your first day abroad.",
+["Documents","Apostille","PCC","Dependants","Scam check"],
+"Build a 'visa folder' now: passport (10+ years validity), degrees, transcripts, experience letters, payslips, bank statements, CV and portfolio links, each scanned in PDF.",
+[["What is the end-to-end order of steps?","Profile → offer → paperwork → move.","1 Build profile/portfolio → 2 shortlist countries → 3 apply and interview → 4 offer and negotiate → 5 employer sponsorship → 6 attest documents, PCC, medicals → 7 visa application + biometrics (VFS) → 8 travel → 9 register locally and get your residence card, tax ID and bank account."],
+["Apostille or embassy attestation: which do you need?","Hague Convention.","Countries in the Hague Apostille Convention accept the MEA apostille. Others need embassy or consular attestation after the MEA. Check the destination's rules for each document."],
+["What should you negotiate in an international offer?","More than the salary.","Visa and legal fees, relocation allowance, temporary housing, flights for family, health insurance, sign-on bonus, and whether they will sponsor your permanent residence or green card."],
+["Can your family come and work?","Dependant visas.","Usually yes for spouse and children. Work rights differ: UK dependants can work; Germany Blue Card spouses can work; Ireland Critical Skills spouses can work; US H-4 spouses can only work with an EAD in specific cases."],
+["How do you avoid visa and job scams?","Who receives the money?","Real employers don't charge for job offers. Pay visa fees only on official government or VFS portals, check employers on official sponsor registers, and use eMigrate-registered agents for the Gulf. Be wary of 'guaranteed visa' offers."],
+["Where do you check the current rules?","Rules change every year.","USA: uscis.gov, travel.state.gov · UK: gov.uk/browse/visas-immigration · Germany: make-it-in-germany.com · Netherlands: ind.nl · Ireland: enterprise.gov.ie · Switzerland: sem.admin.ch · Gulf: each embassy + mea.gov.in / emigrate.gov.in."]]]
+];
+
+
+// Job track: land interviews, clear them, practise, negotiate.
+const J=[
+["Get noticed","Land Interviews","Turn your skills into interview calls: CV, portfolio, LinkedIn and referrals.",
+["ATS CV","Portfolio","LinkedIn","Referrals","Sponsorship question"],
+"Rewrite every CV bullet as action + tech + number, publish 2 portfolio projects with READMEs, and ask for 5 referrals this week.",
+[["What should an AI/ML engineer's CV show?","Numbers, not duties.","1–2 pages. Each bullet = action + tech + measurable result, e.g. 'Cut inference latency 40% with ONNX + INT8 quantisation'. Match keywords from the job ad (ATS filters), and link GitHub, Kaggle, papers and demos. Put skills last, impact first."],
+["Which portfolio projects impress hiring managers?","End-to-end and deployed beats many notebooks.","2–3 deep projects: e.g. a RAG app with an evaluation set, a LoRA fine-tune with benchmarks, an MLOps pipeline (training → API → monitoring), or a ROS 2 robot demo with video. Each needs a README, results, design choices and a live demo or GIF."],
+["What gets the most interview calls?","Warm beats cold.","Referrals from employees (much higher response than cold applications), recruiters who message you on LinkedIn, applying in the first 2–3 days after a posting, and 10 tailored applications a week rather than 100 generic ones. Contributing to a company's open-source repo also gets noticed."],
+["How should you set up LinkedIn for jobs abroad?","Recruiters search by keywords and location.","Headline like 'ML Engineer | LLMs · RAG · PyTorch · MLOps | Open to relocate: UK/EU/US'. Turn on Open to Work (recruiters only), add target locations, a strong About section with links, and post what you build every week."],
+["How do you answer 'Do you need visa sponsorship?'","Honest, and make it easy for them.","Answer honestly, then remove friction: name the route ('EU Blue Card, usually 4–8 weeks, many of your peers sponsor it'), mention when you could start, and talent routes (UK Global Talent, US O-1) that cost the employer less."]]],
+
+["Interview rounds","Clear Interviews","Know every round and prepare for each one deliberately.",
+["DSA coding","ML fundamentals","ML system design","Project deep dive","Behavioural (STAR)"],
+"Weekly plan for 6 weeks: 15 coding problems, 2 ML system designs out loud, 10 ML-theory flash questions (the learning track), 2 STAR stories, 1 mock interview.",
+[["What are the typical interview rounds for an ML engineer?","Screen → code → ML → design → people.","Recruiter screen → coding (DSA, often in Python) → ML fundamentals/theory → ML system design → project deep dive or take-home → behavioural/hiring manager. Research roles add paper discussions; robotics adds maths, controls and C++."],
+["How should you prepare for coding rounds?","Patterns, not memorising.","About 150 problems by pattern: arrays/hashing, two pointers, sliding window, stacks, binary search, trees/graphs (BFS/DFS), heaps, DP. Think aloud, state complexity, and test edge cases. Also practise ML coding: k-means, logistic regression, attention or metrics in NumPy."],
+["What framework works for ML system design?","From the business goal to monitoring.","1 Clarify the goal and success metric → 2 data sources and labels → 3 features → 4 baseline, then a better model → 5 offline evaluation → 6 serving (latency, scale, cost) → 7 online A/B test → 8 monitoring, drift and retraining. Discuss the trade-offs at each step."],
+["How do you survive a project deep dive?","Why this, not that?","Know every decision and its alternatives (why XGBoost and not a neural net?), the data size, metrics before and after, what failed, and what you'd do differently. Draw the architecture in 2 minutes."],
+["How should you answer behavioural questions?","Situation, Task, Action, Result.","Use STAR with 6–8 prepared stories (impact, failure, conflict, ambiguity, leadership, tight deadline). Say 'I', give numbers, end with what you learned. Practise out loud; keep each to about 2 minutes."],
+["What should you do when you're stuck in an interview?","They grade your process.","Restate the problem, ask clarifying questions, give the brute-force solution first, think aloud, and take hints gracefully. Silence is the worst signal; structured reasoning gets partial or full credit."]]],
+
+["Mock interview","Practise Real Questions","Answer out loud as in a real interview, then compare with the model answer.",
+["RecSys design","Overfitting","LLM latency","RAG eval","Debugging production","Sim-to-real"],
+"Record yourself answering each question in 3–5 minutes. Rewatch and fix filler words, structure and missing trade-offs.",
+[["Design a product recommendation system for an e-commerce home page.","Two stages: recall many, rank few.","Candidate generation (two-tower embeddings + approximate nearest-neighbour search, plus popular and recent items) → ranking model (GBDT or deep net on user, item and context features) → re-ranking for diversity and business rules. Metrics: offline NDCG/recall@k, online CTR and conversion via A/B test. Handle cold start with content features and popularity."],
+["Train accuracy is 99% but validation is 70%. What do you do?","Diagnose first, then fix.","Overfitting, or a mismatch between splits. Check for leakage and split differences first, then: more or augmented data, regularisation (L2, dropout), a simpler model, early stopping and cross-validation. Plot learning curves to confirm."],
+["How would you reduce LLM inference latency and cost?","Fewer bytes, less recomputation, better batching.","KV cache, quantisation (INT8/INT4), continuous batching (vLLM), speculative decoding, a smaller distilled model, prompt/response caching, shorter prompts and streaming the output. Measure time-to-first-token and tokens per second."],
+["How would you evaluate a RAG chatbot?","Evaluate retrieval and generation separately.","Retrieval: recall@k and MRR on a labelled question→document set. Generation: faithfulness/groundedness, answer relevance and correctness via human labels plus an LLM-as-judge calibrated against them. Also latency, cost and refusal rate. Track regressions on a fixed test set."],
+["A production model's accuracy dropped last week. How do you investigate?","Usually data, not the model.","Check pipeline failures and schema changes upstream → compare input feature distributions (drift) → check label delays or definition changes → slice by segment, region or app version → roll back if needed, fix, retrain, and add monitoring alerts."],
+["A robot grasps 98% in simulation but 80% on the real robot. Why, and what do you do?","The sim-to-real gap.","Differences in friction, object properties, camera noise, lighting, calibration and control latency. Fix with domain randomisation, better system identification and calibration, realistic sensor noise, fine-tuning on a little real data, and closed-loop correction."]]],
+
+["Offer","Offer, Negotiation & Joining","Turn an interview success into the best offer and a safe move.",
+["Total comp","Competing offers","Notice period","Relocation"],
+"Research the level and pay band for your target role on levels.fyi and Glassdoor before the recruiter call.",
+[["How do you negotiate an international offer?","Total compensation, not just base salary.","Let them name a number first if you can; research levels.fyi and Glassdoor; use competing offers; negotiate base, bonus, equity, sign-on bonus, relocation, visa/legal fees and start date. Stay polite and specific."],
+["When should you resign from your Indian job?","Paperwork before resignation.","Only after a signed written offer and, ideally, visa approval. Plan for your notice period (often 60–90 days in India); ask whether the new employer can wait or will cover a notice buyout."],
+["What should you do in your first 90 days abroad?","Admin, then impact.","Register your address, get a residence card, tax ID, bank account, health insurance and phone. At work: learn the codebase and domain, deliver one small win in the first month, and build relationships with your manager and team."]]]
+];
+
 const S=JSON.parse(localStorage.getItem("aimlProg")||"{}"),save=()=>localStorage.setItem("aimlProg",JSON.stringify(S));
-let cur=+(localStorage.getItem("aimlLvl")||0);
-const $=id=>document.getElementById(id),total=L.reduce((a,l)=>a+l[5].length,0);
-const done=i=>L[i][5].filter((_,j)=>S[i+"-"+j]).length;
+let T=localStorage.getItem("aimlTrack")||"l",TR={l:LRN,v:V,j:J},L=TR[T]||LRN,cur=+(localStorage.getItem("aimlLvl"+T)||0);
+const $=id=>document.getElementById(id),K=(i,j)=>(T=="l"?"":T)+i+"-"+j,W=()=>T=="l"?"Level":"Step";
+const done=i=>L[i][5].filter((_,j)=>S[K(i,j)]).length;
+function track(t){T=TR[t]?t:"l";t=T;L=TR[t];localStorage.setItem("aimlTrack",t);cur=+(localStorage.getItem("aimlLvl"+t)||0);document.querySelectorAll(".trk").forEach(b=>b.classList.toggle("on",b.dataset.t==t));go(cur)}
 
 function steps(){
-  $("steps").innerHTML=L.map((l,i)=>`<button class="step ${i==cur?"on":""} ${done(i)==l[5].length?"done":""}" onclick="go(${i})"><b>L${i+1} · ${l[0]}</b>${l[1]}<br><small>${done(i)}/${l[5].length} learned</small></button>`).join("");
-  const n=L.reduce((a,_,i)=>a+done(i),0);
+  $("steps").innerHTML=L.map((l,i)=>`<button class="step ${i==cur?"on":""} ${done(i)==l[5].length?"done":""}" onclick="go(${i})"><b>${W()[0]}${i+1} · ${l[0]}</b>${l[1]}<br><small>${done(i)}/${l[5].length} learned</small></button>`).join("");
+  const total=L.reduce((a,l)=>a+l[5].length,0),n=L.reduce((a,_,i)=>a+done(i),0);
   $("pAll").style.width=n/total*100+"%";
-  $("pTxt").textContent=`Overall: ${n}/${total} questions learned · ${L.filter((l,i)=>done(i)==l[5].length).length}/10 levels complete`;
+  $("pTxt").textContent=`Overall: ${n}/${total} questions learned · ${L.filter((l,i)=>done(i)==l[5].length).length}/${L.length} ${W().toLowerCase()}s complete`;
   document.querySelector(".step.on")?.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
 }
 function go(i){
-  cur=Math.max(0,Math.min(L.length-1,i));localStorage.setItem("aimlLvl",cur);
+  cur=Math.max(0,Math.min(L.length-1,i));localStorage.setItem("aimlLvl"+T,cur);
   const [t,ti,g,tp,task,qs]=L[cur];
-  $("main").innerHTML=`<section class="hero"><h2>Level ${cur+1}: ${ti} <span style="color:var(--mut);font-weight:400">· within ${t}</span></h2>
+  $("main").innerHTML=`<section class="hero"><h2>${W()} ${cur+1}: ${ti} <span style="color:var(--mut);font-weight:400">· ${T=="l"?"within ":""}${t}</span></h2>
 <p style="margin:0 0 8px">${g}</p>${tp.map(x=>`<span class="tag">${x}</span>`).join("")}
 <div class="task"><b>🛠 Hands‑on:</b> ${task}</div></section>`+
-  qs.map((q,j)=>{const k=cur+"-"+j;return`<article class="q ${S[k]?"ok":""}" id="q${j}"><h3><em>Q${j+1}</em>${q[0]}</h3>
+  qs.map((q,j)=>{const k=K(cur,j);return`<article class="q ${S[k]?"ok":""}" id="q${j}"><h3><em>Q${j+1}</em>${q[0]}</h3>
 <textarea placeholder="Your answer first (not saved)…"></textarea>
 <div class="btns"><button class="b" onclick="tg(${j},'clue',this)">💡 Show clue</button>
 <button class="b" onclick="tg(${j},'ans',this)">✅ Show answer</button>
 <button class="b" onclick="mark('${k}',${j})">${S[k]?"↺ Unmark":"✔ I've learned this"}</button></div>
 <div class="clue">💡 ${q[1]}</div><div class="ans">✅ ${q[2]}</div></article>`}).join("")+
-  `<div class="nav"><button class="b" onclick="go(cur-1)" ${cur?"":"disabled"}>← Previous level</button><button class="b" onclick="go(cur+1)" ${cur<L.length-1?"":"disabled"}>Next level →</button></div>`;
+  `<div class="nav"><button class="b" onclick="go(cur-1)" ${cur?"":"disabled"}>← Previous</button><button class="b" onclick="go(cur+1)" ${cur<L.length-1?"":"disabled"}>Next →</button></div>`;
   steps();scrollTo({top:0,behavior:"smooth"});
 }
 function tg(j,c,b){const e=document.querySelector(`#q${j} .${c}`);e.classList.toggle("show");b.textContent=(c=="clue"?"💡 ":"✅ ")+(e.classList.contains("show")?"Hide ":"Show ")+(c=="clue"?"clue":"answer")}
 function mark(k,j){S[k]?delete S[k]:S[k]=1;save();const a=$("q"+j);a.classList.toggle("ok",!!S[k]);a.querySelector(".btns .b:last-child").textContent=S[k]?"↺ Unmark":"✔ I've learned this";steps()}
 addEventListener("keydown",e=>{if(e.target.tagName=="TEXTAREA")return;if(e.key=="ArrowRight")go(cur+1);if(e.key=="ArrowLeft")go(cur-1)});
-go(cur);
+track(T);
 </script>
 </body>
 </html>
