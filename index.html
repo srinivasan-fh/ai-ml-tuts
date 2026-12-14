@@ -31,20 +31,30 @@ textarea{width:100%;margin:0 0 10px;background:#0d1117;color:var(--tx);border:1p
 .nav{display:flex;justify-content:space-between;margin-top:18px}
 footer{color:var(--mut);text-align:center;font-size:.8rem;padding-bottom:24px}
 .b.on{border-color:var(--acc);background:#7c5cff33}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}th{background:#21262d}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;background:#0d1117e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hb{font-size:1.3rem;line-height:1;background:none;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer}.hb:hover{border-color:var(--acc)}
+.top b{font-size:.95rem}.top small{color:var(--mut);margin-left:auto;font-size:.8rem}
+.ov{position:fixed;inset:0;background:#0009;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}.ov.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:300px;max-width:86vw;background:var(--card);border-right:1px solid var(--line);z-index:30;transform:translateX(-102%);transition:transform .25s;padding:18px 14px;overflow-y:auto}.drawer.open{transform:none}
+.drawer h4{margin:0 0 14px;color:var(--mut);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.mi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--tx);background:none;border:1px solid transparent;border-radius:10px;padding:10px;margin-bottom:6px;cursor:pointer}
+.mi:hover{background:#21262d}.mi.on{border-color:var(--acc);background:#7c5cff22}.mi span{font-size:1.4rem}.mi small{display:block;color:var(--mut);font-size:.78rem}.mi em{font-style:normal;color:var(--acc2);font-size:.75rem}
 code{background:#ffffff14;padding:1px 5px;border-radius:4px}
 </style>
 </head>
 <body>
+<div class="top"><button class="hb" id="hb" onclick="menu(1)" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">☰</button><b id="topT"></b><small>AI · ML · DS · Robotics</small></div>
+<div class="ov" id="ov" onclick="menu(0)"></div>
+<aside class="drawer" id="drawer" aria-label="Pages"><h4>Pages <button class="hb" onclick="menu(0)" aria-label="Close menu">✕</button></h4><div id="mItems"></div></aside>
 <header>
-<h1><span>AI · ML · DS · Robotics</span> Learning Path</h1>
-<p class="sub">10 levels, from a 1‑hour overview to 30 days of low‑level depth. For each question: <b>think → type your guess → 💡 clue → ✅ answer → mark it learned</b>.</p>
-<div class="btns" style="margin-bottom:12px"><button class="b trk" data-t="l" onclick="track('l')">🧠 AI/ML/DS/Robotics Learning</button><button class="b trk" data-t="v" onclick="track('v')">✈️ Visa Process (currency &gt; ₹80)</button><button class="b trk" data-t="j" onclick="track('j')">💼 Get the Job (interviews)</button></div>
+<h1 id="hT"></h1>
+<p class="sub" id="hS"></p>
 <div class="bar"><i id="pAll"></i></div>
 <p class="sub" id="pTxt" style="font-size:.85rem"></p>
 </header>
 <nav class="steps" id="steps"></nav>
 <main id="main"></main>
-<footer>Progress is saved in this browser (localStorage). Keys: ← → switch level.<br>Visa info is general guidance as of late 2025 to 2026, not legal advice. Rules, fees and thresholds change; confirm on official government sites.</footer>
+<footer>Progress is saved in this browser (localStorage). Keys: ← → switch level, Esc closes the menu.<br>Visa info is general guidance as of late 2025 to 2026, not legal advice. Rules, fees and thresholds change; confirm on official government sites.</footer>
 <script>
 // Level data: [time, title, goal, topics, hands-on task, questions[[q, clue, answer]]]
 const LRN=[
@@ -270,12 +280,17 @@ const J=[
 ];
 
 const S=JSON.parse(localStorage.getItem("aimlProg")||"{}"),save=()=>localStorage.setItem("aimlProg",JSON.stringify(S));
-let T=localStorage.getItem("aimlTrack")||"l",TR={l:LRN,v:V,j:J},L=TR[T]||LRN,cur=+(localStorage.getItem("aimlLvl"+T)||0);
+const PG={l:["learn","🧠","AI & ML Learning","10 levels · 1 hour → 30 days","<span>AI · ML · DS · Robotics</span> Learning Path","10 levels, from a 1‑hour overview to 30 days of low‑level depth. For each question: <b>think → type your guess → 💡 clue → ✅ answer → mark it learned</b>."],v:["visa","✈️","Visa Process","Countries where 1 unit > ₹80","<span>Visa Process</span> for High‑Pay Countries","Countries whose currency is worth more than ₹80: who hires AI/ML engineers, visa routes per country and the normal work‑visa process."],j:["jobs","💼","Get the Job","Land & clear interviews","<span>Get the Job</span>: Interviews to Offer","Get interview calls, clear every round, practise real questions and negotiate the offer."]};
+const fromHash=()=>Object.keys(PG).find(k=>"#"+PG[k][0]==location.hash)||"l";
+let T=fromHash(),TR={l:LRN,v:V,j:J},L=TR[T]||LRN,cur=+(localStorage.getItem("aimlLvl"+T)||0);
 const $=id=>document.getElementById(id),K=(i,j)=>(T=="l"?"":T)+i+"-"+j,W=()=>T=="l"?"Level":"Step";
 const done=i=>L[i][5].filter((_,j)=>S[K(i,j)]).length;
-function track(t){T=TR[t]?t:"l";t=T;L=TR[t];localStorage.setItem("aimlTrack",t);cur=+(localStorage.getItem("aimlLvl"+t)||0);document.querySelectorAll(".trk").forEach(b=>b.classList.toggle("on",b.dataset.t==t));go(cur)}
+function track(t){T=TR[t]?t:"l";t=T;L=TR[t];cur=+(localStorage.getItem("aimlLvl"+t)||0);const g=PG[t];history.replaceState(null,"","#"+g[0]);$("topT").textContent=g[1]+" "+g[2];$("hT").innerHTML=g[4];$("hS").innerHTML=g[5];document.title=g[2]+" · AI/ML/DS/Robotics";menu(0);go(cur)}
+function menu(o){$("drawer").classList.toggle("open",!!o);$("ov").classList.toggle("open",!!o);$("hb").setAttribute("aria-expanded",!!o);if(o)$("mItems").querySelector(".mi.on")?.focus()}
+function items(){$("mItems").innerHTML=Object.keys(PG).map(k=>{const D=TR[k],n=D.reduce((a,l,i)=>a+l[5].filter((_,j)=>S[(k=="l"?"":k)+i+"-"+j]).length,0),t=D.reduce((a,l)=>a+l[5].length,0);return`<button class="mi ${k==T?"on":""}" onclick="track('${k}')"><span>${PG[k][1]}</span><div>${PG[k][2]}<small>${PG[k][3]}</small><em>${n}/${t} learned</em></div></button>`}).join("")}
+addEventListener("hashchange",()=>{const t=fromHash();if(t!=T)track(t)});
 
-function steps(){
+function steps(){items();
   $("steps").innerHTML=L.map((l,i)=>`<button class="step ${i==cur?"on":""} ${done(i)==l[5].length?"done":""}" onclick="go(${i})"><b>${W()[0]}${i+1} · ${l[0]}</b>${l[1]}<br><small>${done(i)}/${l[5].length} learned</small></button>`).join("");
   const total=L.reduce((a,l)=>a+l[5].length,0),n=L.reduce((a,_,i)=>a+done(i),0);
   $("pAll").style.width=n/total*100+"%";
@@ -299,7 +314,7 @@ function go(i){
 }
 function tg(j,c,b){const e=document.querySelector(`#q${j} .${c}`);e.classList.toggle("show");b.textContent=(c=="clue"?"💡 ":"✅ ")+(e.classList.contains("show")?"Hide ":"Show ")+(c=="clue"?"clue":"answer")}
 function mark(k,j){S[k]?delete S[k]:S[k]=1;save();const a=$("q"+j);a.classList.toggle("ok",!!S[k]);a.querySelector(".btns .b:last-child").textContent=S[k]?"↺ Unmark":"✔ I've learned this";steps()}
-addEventListener("keydown",e=>{if(e.target.tagName=="TEXTAREA")return;if(e.key=="ArrowRight")go(cur+1);if(e.key=="ArrowLeft")go(cur-1)});
+addEventListener("keydown",e=>{if(e.key=="Escape")return menu(0);if(e.target.tagName=="TEXTAREA"||$("drawer").classList.contains("open"))return;if(e.key=="ArrowRight")go(cur+1);if(e.key=="ArrowLeft")go(cur-1)});
 track(T);
 </script>
 </body>
