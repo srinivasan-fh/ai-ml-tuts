@@ -28,6 +28,7 @@ main{max-width:960px;margin:auto;padding:0 20px 60px}
 .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#21262d;color:var(--tx);font:inherit;font-size:.92rem;cursor:pointer}.opt:hover:not(:disabled){border-color:var(--acc)}.opt:disabled{cursor:default;opacity:.75}
 .opt.right{border-color:var(--acc2);background:#20c99726;opacity:1}.opt.wrong{border-color:#f85149;background:#f8514926;opacity:1}.why{margin-top:8px;font-size:.9rem}
 .score{position:sticky;bottom:0;background:var(--card);padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.bl{margin:6px 0 0;padding-left:20px}.bl li{margin:4px 0}.bl li::marker{color:var(--acc2)}.clue .bl li::marker{color:var(--warn)}
 .task{margin-top:10px;padding:10px 12px;border-left:3px solid var(--warn);background:#f5a52411;border-radius:6px}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;transition:border-color .2s}
 .q.ok{border-color:var(--acc2)}.q h3{margin:0 0 10px;font-size:1rem;font-weight:600}.q h3 em{color:var(--acc);font-style:normal;margin-right:6px}
@@ -416,6 +417,16 @@ function renderQuiz(){const Q=QZ[cur],n=Object.keys(Z.a).length,sc=Object.keys(Z
   `<div class="score">Score: <b>${sc}/${Q.length}</b> · answered ${n}/${Q.length}${n==Q.length?` · ${sc>=Q.length*.8?"🎉 Great! Move on to the next level.":"🔁 Review the ones you missed, then retry."} <button class="b" onclick="startQuiz()">↺ Retry</button>`:""}</div>`}
 function pick(i,k){Z.a[i]=k;const Q=QZ[cur];if(Object.keys(Z.a).length==Q.length){const sc=Object.keys(Z.a).filter(j=>Z.a[j]==Q[j][2]).length;if(QB[cur]==null||sc>QB[cur]){QB[cur]=sc;localStorage.setItem("aimlQuizBest",JSON.stringify(QB))}$("qzSub").innerHTML=qzSub()}renderQuiz()}
 
+// Turn a clue/answer into bullet points: tables stay as they are; <br> lines, numbered steps (1 … 2 … 3 …) and sentences each become a bullet.
+function bl(t){if(!t)return"";return t.split(/(<table[\s\S]*?<\/table>)/).map(x=>x.startsWith("<table")?x:bul(x)).join("")}
+function bul(x){const it=[];x.split(/<br\s*\/?>/).forEach(c=>numSplit(c).forEach(n=>sentSplit(n).forEach(z=>{z=z.trim();if(z)it.push(z)})));return it.length?`<ul class="bl">${it.map(i=>`<li>${i}</li>`).join("")}</ul>`:""}
+function numSplit(c){const m=c.match(/(^|[:.]\s)1 (?=\S)/);if(!m)return[c];const at=[m.index+m[1].length];let n=2,from=at[0];
+  for(;;){const r=new RegExp(`(?:→\\s*)?\\s${n} (?=\\S)`,"g");r.lastIndex=from+1;const f=r.exec(c);if(!f)break;at.push(f.index);from=f.index+f[0].length;n++}
+  if(at.length<3)return[c];const out=[c.slice(0,at[0])];at.forEach((a,i)=>out.push(c.slice(a,at[i+1]).replace(/^\s*→?\s*/,"").replace(/\s*→\s*$/,"")));return out}
+function sentSplit(x){x=x.replace(/\b(e\.g|i\.e|etc|vs|approx)\./g,"$1\u2024");const out=[];let cur="",d=0,tag=false;
+  for(let i=0;i<x.length;i++){const c=x[i];cur+=c;if(c=="<")tag=true;else if(c==">")tag=false;else if(!tag){if(c=="(")d++;else if(c==")")d=Math.max(0,d-1);
+    else if(d==0&&/[.?!]/.test(c)&&x[i+1]==" "&&!/[a-z0-9,]/.test(x[i+2]||"")){out.push(cur);cur="";i++}}}
+  out.push(cur);return out.map(z=>z.replace(/\u2024/g,"."))}
 const S=JSON.parse(localStorage.getItem("aimlProg")||"{}"),save=()=>localStorage.setItem("aimlProg",JSON.stringify(S));
 const PG={l:["learn","🧠","AI & ML Learning","10 levels · 1 hour → 30 days","<span>AI · ML · DS · Robotics</span> Learning Path","10 levels, from a 1‑hour overview to 30 days of low‑level depth. Read each question with its 💡 clue and ✅ answer, then test yourself with the 📝 quiz."],v:["visa","✈️","Visa Process","Countries > ₹80 · culture · safety · languages","<span>Visa Process</span> for High‑Pay Countries","Countries whose currency is worth more than ₹80: who hires AI/ML engineers, visa routes, work culture, safety, future scope, languages to learn and the normal work‑visa process."],j:["jobs","💼","Get the Job","Land & clear interviews","<span>Get the Job</span>: Interviews to Offer","Get interview calls, clear every round, practise real questions and negotiate the offer."]};
 const fromHash=()=>Object.keys(PG).find(k=>"#"+PG[k][0]==location.hash)||"l";
@@ -442,7 +453,7 @@ function go(i){Z=null;
   $("main").innerHTML=`<section class="hero"><h2>${W()} ${cur+1}: ${ti} <span style="color:var(--mut);font-weight:400">· ${T=="l"?"within ":""}${t}</span></h2>
 <p style="margin:0 0 8px">${g}</p>${tp.map(x=>`<span class="tag">${x}</span>`).join("")}
 <div class="task"><b>${G()?"📝 Action:":"🛠 Hands‑on:"}</b> ${task}</div>${T=="l"&&RES[cur]?`<div class="res">📚 <b>Learn from:</b> ${RES[cur]}</div>`:""}${T=="l"&&QZ[cur]?`<p style="margin:10px 0 0"><a href="javascript:void 0" onclick="$('quiz').scrollIntoView({behavior:'smooth'})" style="color:var(--acc2)">📝 Step 1: read the questions and answers below. Step 2: take the ${QZ[cur].length}‑question quiz ↓</a></p>`:""}</section>`+
-  qs.map((q,j)=>{const k=K(cur,j);return G()?`<article class="q"><h3>${q[0]}</h3><p style="margin:0">${q[2]}</p></article>`:`<article class="q" id="q${j}"><h3><em>Q${j+1}</em>${q[0]}</h3><div class="clue show">💡 <b>Clue:</b> ${q[1]}</div><div class="ans show">✅ <b>Answer:</b> ${q[2]}${q[3]?`<div class="plant">🌳 <b>Like a tree:</b> ${q[3]}</div>`:""}${q[4]?`<div class="exact">📌 <b>More exactly:</b> ${q[4]}</div>`:""}</div></article>`}).join("")+
+  qs.map((q,j)=>{const k=K(cur,j);return G()?`<article class="q"><h3>${q[0]}</h3>${bl(q[2])}</article>`:`<article class="q" id="q${j}"><h3><em>Q${j+1}</em>${q[0]}</h3><div class="clue show">💡 <b>Clue:</b>${bl(q[1])}</div><div class="ans show">✅ <b>Answer:</b>${bl(q[2])}${q[3]?`<div class="plant">🌳 <b>Like a tree:</b>${bl(q[3])}</div>`:""}${q[4]?`<div class="exact">📌 <b>More exactly:</b>${bl(q[4])}</div>`:""}</div></article>`}).join("")+
   (T=="l"&&QZ[cur]?quizCard():"")+
   `<div class="nav"><button class="b" onclick="go(cur-1)" ${cur?"":"disabled"}>← Previous</button><button class="b" onclick="go(cur+1)" ${cur<L.length-1?"":"disabled"}>Next →</button></div>`;
   steps();scrollTo({top:0,behavior:"smooth"});
