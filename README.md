@@ -1,7 +1,7 @@
 # AI · ML · DS · Robotics learning path
 
 A one-file HTML portal (`index.html`). Open it in any browser; no build step and no dependencies.
-The AI & ML and Get the Job pages are quizzes: question → clue → answer → mark it learned. Visa Process is a read-only reference guide. Progress is saved in your browser.
+The AI & ML and Get the Job pages show each question with its clue and answer; Level 1 ends with a multiple-choice quiz. Visa Process is a read-only reference guide. Progress is saved in your browser.
 
 Three pages, opened from the ☰ menu (default: AI & ML; direct links: `#learn`, `#visa`, `#jobs`):
 - **🧠 Learning:** 10 levels from 1 hour to 30 days, 62 questions, with a hands-on task per level.
